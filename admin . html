@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Royaall Wool — Admin Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --cream: #fdf6ec;
+      --gold: #c9954a;
+      --gold-light: #e8b96a;
+      --brown: #5c3d2e;
+      --brown-dark: #3a2417;
+      --text: #2e1f14;
+      --text-light: #7a5c45;
+      --border: #e5d5c0;
+      --sidebar: #1e0f07;
+      --sidebar-hover: #2e1a0e;
+      --success: #4a8b4a;
+      --danger: #c0415a;
+      --warning: #c9954a;
+    }
+    body { font-family: 'Jost', sans-serif; background: #f5ede0; color: var(--text); }
+
+```
+/* LOGIN */
+#loginPage {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, var(--brown-dark), var(--brown));
+  position: fixed; inset: 0; z-index: 9999; transition: opacity 0.5s;
+}
+.login-box {
+  background: var(--cream); padding: 3.5rem; width: 420px; text-align: center;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.3);
+}
+.login-logo { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 600; color: var(--brown-dark); margin-bottom: 0.3rem; }
+.login-logo span { color: var(--gold); }
+.login-sub { font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-light); margin-bottom: 2.5rem; }
+.login-input {
+  width: 100%; padding: 0.9rem 1.2rem; border: 1px solid var(--border);
+  background: #faf4ea; font-family: 'Jost', sans-serif; font-size: 0.9rem;
+  color: var(--text); outline: none; margin-bottom: 1rem; transition: border 0.3s;
+}
+.login-input:focus { border-color: var(--gold); }
+.login-btn {
+  width: 100%; padding: 1rem; background: var(--brown-dark); color: var(--cream);
+  border: none; cursor: pointer; font-family: 'Jost', sans-serif;
+  font-size: 0.85rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase;
+  transition: background 0.3s;
+}
+.login-btn:hover { background: var(--gold); }
+.login-error { color: var(--danger); font-size: 0.8rem; margin-top: 0.8rem; display: none; }
+
+/* LAYOUT */
+#app { display: none; min-height: 100vh; }
+.sidebar {
+  position: fixed; left: 0; top: 0; bottom: 0; width: 240px;
+  background: var(--sidebar); display: flex; flex-direction: column; z-index: 100;
+}
+.sidebar-logo {
+  padding: 1.8rem 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.06);
+  font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 600; color: var(--cream);
+}
+.sidebar-logo span { color: var(--gold); }
+.sidebar-logo small { display: block; font-family: 'Jost', sans-serif; font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255,255,255,0.3); margin-top: 0.2rem; }
+.sidebar-nav { flex: 1; padding: 1rem 0; overflow-y: auto; }
+.nav-section { padding: 0.8rem 1.5rem 0.4rem; font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.25); }
+.nav-item {
+  display: flex; align-items: center; gap: 0.8rem;
+  padding: 0.75rem 1.5rem; cursor: pointer; color: rgba(255,255,255,0.55);
+  font-size: 0.83rem; font-weight: 500; transition: all 0.2s; border-left: 3px solid transparent;
+}
+.nav-item:hover { background: var(--sidebar-hover); color: var(--cream); }
+.nav-item.active { background: var(--sidebar-hover); color: var(--gold-light); border-left-color: var(--gold); }
+.nav-item .icon { font-size: 1rem; width: 20px; text-align: center; }
+.sidebar-footer { padding: 1.2rem 1.5rem; border-top: 1px solid rgba(255,255,255,0.06); }
+.logout-btn {
+  width: 100%; padding: 0.7rem; background: rgba(192,65,90,0.15); color: #f5a0b0;
+  border: 1px solid rgba(192,65,90,0.3); cursor: pointer; font-family: 'Jost', sans-serif;
+  font-size: 0.75rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; transition: all 0.3s;
+}
+.logout-btn:hover { background: var(--danger); color: white; }
+
+.main { margin-left: 240px; min-height: 100vh; }
+.topbar {
+  background: var(--cream); border-bottom: 1px solid var(--border);
+  padding: 0 2rem; height: 65px; display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 50;
+}
+.topbar-title { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 600; color: var(--brown-dark); }
+.topbar-right { display: flex; align-items: center; gap: 1.2rem; }
+.admin-badge { background: var(--brown-dark); color: var(--cream); padding: 0.35rem 0.9rem; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.content { padding: 2rem; }
+
+/* PAGES */
+.page { display: none; animation: fadeIn 0.3s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* STATS */
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; margin-bottom: 2rem; }
+.stat-card {
+  background: var(--cream); border: 1px solid var(--border); padding: 1.5rem;
+  position: relative; overflow: hidden;
+}
+.stat-card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; }
+.stat-card.gold::before { background: var(--gold); }
+.stat-card.green::before { background: var(--success); }
+.stat-card.red::before { background: var(--danger); }
+.stat-card.blue::before { background: #5c8fa3; }
+.stat-label { font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-light); margin-bottom: 0.5rem; }
+.stat-num { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 600; color: var(--brown-dark); }
+.stat-change { font-size: 0.72rem; color: var(--success); margin-top: 0.3rem; }
+
+/* CARDS */
+.card { background: var(--cream); border: 1px solid var(--border); margin-bottom: 1.5rem; }
+.card-header { padding: 1.2rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.card-title { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; font-weight: 600; color: var(--brown-dark); }
+.card-body { padding: 1.5rem; }
+
+/* BUTTONS */
+.btn { padding: 0.6rem 1.4rem; border: none; cursor: pointer; font-family: 'Jost', sans-serif; font-size: 0.78rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; transition: all 0.2s; }
+.btn-primary { background: var(--brown-dark); color: var(--cream); }
+.btn-primary:hover { background: var(--gold); }
+.btn-gold { background: var(--gold); color: var(--cream); }
+.btn-gold:hover { background: var(--gold-light); }
+.btn-danger { background: var(--danger); color: white; }
+.btn-danger:hover { background: #a0304a; }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-light); }
+.btn-outline:hover { border-color: var(--brown); color: var(--brown); }
+.btn-sm { padding: 0.4rem 0.9rem; font-size: 0.7rem; }
+
+/* TABLE */
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; padding: 0.8rem 1rem; font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-light); border-bottom: 2px solid var(--border); font-weight: 600; }
+td { padding: 0.9rem 1rem; font-size: 0.83rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #faf4ea; }
+
+/* BADGE */
+.badge { display: inline-block; padding: 0.25rem 0.65rem; font-size: 0.65rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.badge-success { background: rgba(74,139,74,0.12); color: var(--success); }
+.badge-warning { background: rgba(201,149,74,0.12); color: var(--warning); }
+.badge-danger { background: rgba(192,65,90,0.12); color: var(--danger); }
+.badge-info { background: rgba(92,143,163,0.12); color: #5c8fa3; }
+
+/* PRODUCT FORM */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+.form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+.form-group.full { grid-column: 1 / -1; }
+.form-group label { font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-light); font-weight: 600; }
+.form-control {
+  padding: 0.75rem 1rem; border: 1px solid var(--border); background: #faf4ea;
+  font-family: 'Jost', sans-serif; font-size: 0.88rem; color: var(--text); outline: none; transition: border 0.3s;
+}
+.form-control:focus { border-color: var(--gold); }
+textarea.form-control { min-height: 90px; resize: vertical; }
+select.form-control { cursor: pointer; }
+
+/* IMAGE UPLOAD */
+.upload-area {
+  border: 2px dashed var(--border); padding: 2.5rem; text-align: center; cursor: pointer;
+  transition: all 0.3s; background: #faf4ea; position: relative;
+}
+.upload-area:hover { border-color: var(--gold); background: #fdf6ec; }
+.upload-area input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.upload-icon { font-size: 2.5rem; margin-bottom: 0.8rem; }
+.upload-text { font-size: 0.85rem; color: var(--text-light); }
+.upload-hint { font-size: 0.72rem; color: var(--text-light); margin-top: 0.3rem; opacity: 0.7; }
+.image-preview { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1rem; }
+.preview-img {
+  width: 80px; height: 80px; object-fit: cover; border: 1px solid var(--border);
+  position: relative;
+}
+.preview-wrap { position: relative; display: inline-block; }
+.remove-img {
+  position: absolute; top: -8px; right: -8px; width: 20px; height: 20px;
+  background: var(--danger); color: white; border: none; border-radius: 50%; cursor: pointer;
+  font-size: 0.7rem; display: flex; align-items: center; justify-content: center;
+}
+
+/* COLOR PICKER */
+.color-options { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.color-tag {
+  padding: 0.3rem 0.8rem; border: 1px solid var(--border); font-size: 0.72rem;
+  cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 0.4rem;
+}
+.color-tag.selected { border-color: var(--brown-dark); background: var(--brown-dark); color: var(--cream); }
+.color-dot-sm { width: 12px; height: 12px; border-radius: 50%; }
+
+/* MODAL */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000;
+  display: none; align-items: center; justify-content: center;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: var(--cream); width: 600px; max-width: 95vw; max-height: 90vh;
+  overflow-y: auto; box-shadow: 0 30px 80px rgba(0,0,0,0.3);
+}
+.modal-header { padding: 1.5rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.modal-title { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 600; color: var(--brown-dark); }
+.modal-close { background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--text-light); }
+.modal-body { padding: 1.5rem; }
+.modal-footer { padding: 1rem 1.5rem; border-top: 1px solid var(--border); display: flex; gap: 0.8rem; justify-content: flex-end; }
+
+/* PRODUCT GRID PREVIEW */
+.product-thumb { width: 50px; height: 50px; border-radius: 4px; object-fit: cover; border: 1px solid var(--border); }
+.product-thumb-placeholder { width: 50px; height: 50px; background: linear-gradient(135deg, #e8c9a0, #c9954a); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 2rem; right: 2rem; z-index: 9999;
+  background: var(--brown-dark); color: var(--cream); padding: 1rem 1.8rem;
+  font-size: 0.85rem; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  transform: translateY(100px); opacity: 0; transition: all 0.4s;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* SEARCH */
+.search-bar { display: flex; gap: 0.8rem; margin-bottom: 1.5rem; }
+.search-input { flex: 1; padding: 0.7rem 1rem; border: 1px solid var(--border); background: var(--cream); font-family: 'Jost', sans-serif; font-size: 0.85rem; outline: none; }
+.search-input:focus { border-color: var(--gold); }
+
+/* ORDER STATUS */
+.status-select { padding: 0.35rem 0.7rem; border: 1px solid var(--border); background: var(--cream); font-family: 'Jost', sans-serif; font-size: 0.75rem; outline: none; cursor: pointer; }
+
+/* DASHBOARD CHART PLACEHOLDER */
+.chart-bars { display: flex; align-items: flex-end; gap: 0.6rem; height: 120px; padding: 0 0.5rem; }
+.bar { flex: 1; background: var(--gold); opacity: 0.7; border-radius: 2px 2px 0 0; transition: opacity 0.2s; }
+.bar:hover { opacity: 1; }
+.chart-labels { display: flex; gap: 0.6rem; padding: 0.4rem 0.5rem 0; }
+.chart-labels span { flex: 1; text-align: center; font-size: 0.62rem; color: var(--text-light); }
+
+/* RECENT ACTIVITY */
+.activity-item { display: flex; gap: 1rem; align-items: flex-start; padding: 0.8rem 0; border-bottom: 1px solid var(--border); }
+.activity-item:last-child { border-bottom: none; }
+.activity-icon { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; }
+.activity-text { font-size: 0.82rem; color: var(--text); }
+.activity-time { font-size: 0.7rem; color: var(--text-light); margin-top: 0.2rem; }
+
+@media (max-width: 768px) {
+  .sidebar { width: 60px; }
+  .sidebar-logo, .nav-section, .nav-item span, .sidebar-footer .logout-btn span { display: none; }
+  .main { margin-left: 60px; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .form-grid { grid-template-columns: 1fr; }
+}
+```
+
+  </style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+
+<div id="loginPage">
+  <div class="login-box">
+    <div class="login-logo">Royaall <span>Wool</span></div>
+    <div class="login-sub">Admin Panel</div>
+    <input class="login-input" type="text" id="loginUser" placeholder="Username" />
+    <input class="login-input" type="password" id="loginPass" placeholder="Password" />
+    <button class="login-btn" onclick="doLogin()">Login →</button>
+    <div class="login-error" id="loginError">❌ Wrong username or password!</div>
+    <p style="font-size:0.72rem;color:var(--text-light);margin-top:1.5rem;">Default: admin / royaall2024</p>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+
+<div id="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">Royaall <span>Wool</span><small>Admin Panel</small></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <div class="nav-item active" onclick="showPage('dashboard', this)"><span class="icon">📊</span><span>Dashboard</span></div>
+      <div class="nav-section">Catalogue</div>
+      <div class="nav-item" onclick="showPage('products', this)"><span class="icon">🧶</span><span>Products</span></div>
+      <div class="nav-item" onclick="showPage('categories', this)"><span class="icon">📂</span><span>Categories</span></div>
+      <div class="nav-section">Sales</div>
+      <div class="nav-item" onclick="showPage('orders', this)"><span class="icon">📦</span><span>Orders</span></div>
+      <div class="nav-item" onclick="showPage('customers', this)"><span class="icon">👥</span><span>Customers</span></div>
+      <div class="nav-section">Settings</div>
+      <div class="nav-item" onclick="showPage('settings', this)"><span class="icon">⚙️</span><span>Settings</span></div>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="logout-btn" onclick="doLogout()">🚪 <span>Logout</span></button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="pageTitle">Dashboard</div>
+      <div class="topbar-right">
+        <span style="font-size:0.8rem;color:var(--text-light)">Welcome, Admin</span>
+        <div class="admin-badge">Admin</div>
+      </div>
+    </div>
+
+```
+<div class="content">
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="stats-grid">
+      <div class="stat-card gold">
+        <div class="stat-label">Total Revenue</div>
+        <div class="stat-num">₹1,24,800</div>
+        <div class="stat-change">↑ 12% this month</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">Total Orders</div>
+        <div class="stat-num" id="stat-orders">24</div>
+        <div class="stat-change">↑ 8% this week</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-label">Products</div>
+        <div class="stat-num" id="stat-products">6</div>
+        <div class="stat-change">Active listings</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-label">Customers</div>
+        <div class="stat-num" id="stat-customers">5</div>
+        <div class="stat-change">↑ 3 new this week</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:1.5rem">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Monthly Sales</span></div>
+        <div class="card-body">
+          <div class="chart-bars">
+            <div class="bar" style="height:40%" title="Oct"></div>
+            <div class="bar" style="height:55%" title="Nov"></div>
+            <div class="bar" style="height:70%" title="Dec"></div>
+            <div class="bar" style="height:45%" title="Jan"></div>
+            <div class="bar" style="height:85%" title="Feb"></div>
+            <div class="bar" style="height:60%" title="Mar"></div>
+          </div>
+          <div class="chart-labels">
+            <span>Oct</span><span>Nov</span><span>Dec</span><span>Jan</span><span>Feb</span><span>Mar</span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Recent Activity</span></div>
+        <div class="card-body" style="padding:1rem 1.5rem">
+          <div class="activity-item">
+            <div class="activity-icon" style="background:#e8f5e8">📦</div>
+            <div><div class="activity-text">New order #ORD-024 received</div><div class="activity-time">2 minutes ago</div></div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon" style="background:#fce8e8">👤</div>
+            <div><div class="activity-text">New customer registered</div><div class="activity-time">1 hour ago</div></div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon" style="background:#f5e6d3">🧶</div>
+            <div><div class="activity-text">Product stock updated</div><div class="activity-time">3 hours ago</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRODUCTS -->
+  <div class="page" id="page-products">
+    <div class="search-bar">
+      <input class="search-input" placeholder="🔍  Search products..." oninput="filterProducts(this.value)"/>
+      <button class="btn btn-primary" onclick="openAddProduct()">+ Add Product</button>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">All Products</span>
+        <span style="font-size:0.78rem;color:var(--text-light)" id="prodCount">6 products</span>
+      </div>
+      <div class="card-body" style="padding:0">
+        <table id="productsTable">
+          <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="productsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- CATEGORIES -->
+  <div class="page" id="page-categories">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:1rem">
+      <button class="btn btn-primary" onclick="openAddCategory()">+ Add Category</button>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Product Categories</span></div>
+      <div class="card-body" style="padding:0">
+        <table>
+          <thead><tr><th>Icon</th><th>Category Name</th><th>Products</th><th>Actions</th></tr></thead>
+          <tbody id="categoriesTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDERS -->
+  <div class="page" id="page-orders">
+    <div class="search-bar">
+      <input class="search-input" placeholder="🔍  Search orders..."/>
+      <select class="form-control" style="width:150px" onchange="filterOrders(this.value)">
+        <option value="">All Status</option>
+        <option value="pending">Pending</option>
+        <option value="processing">Processing</option>
+        <option value="shipped">Shipped</option>
+        <option value="delivered">Delivered</option>
+      </select>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">All Orders</span></div>
+      <div class="card-body" style="padding:0">
+        <table>
+          <thead><tr><th>Order ID</th><th>Customer</th><th>Product</th><th>Amount</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="ordersTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOMERS -->
+  <div class="page" id="page-customers">
+    <div class="search-bar">
+      <input class="search-input" placeholder="🔍  Search customers..."/>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">All Customers</span></div>
+      <div class="card-body" style="padding:0">
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Orders</th><th>Total Spent</th><th>Joined</th></tr></thead>
+          <tbody id="customersTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="page" id="page-settings">
+    <div class="card">
+      <div class="card-header"><span class="card-title">Store Settings</span></div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="form-group"><label>Store Name</label><input class="form-control" value="Royaall Wool"/></div>
+          <div class="form-group"><label>Email</label><input class="form-control" value="hello@royaallwool.com"/></div>
+          <div class="form-group"><label>Phone</label><input class="form-control" value="+91 98765 43210"/></div>
+          <div class="form-group"><label>Currency</label><select class="form-control"><option>INR (₹)</option><option>USD ($)</option></select></div>
+          <div class="form-group full"><label>Address</label><input class="form-control" value="123 Craft Lane, Ludhiana, Punjab – 141001"/></div>
+        </div>
+        <div style="margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--border)">
+          <div class="card-title" style="margin-bottom:1rem;font-size:1rem">Change Admin Password</div>
+          <div class="form-grid">
+            <div class="form-group"><label>New Password</label><input class="form-control" type="password" placeholder="New password" id="newPass"/></div>
+            <div class="form-group"><label>Confirm Password</label><input class="form-control" type="password" placeholder="Confirm password" id="confirmPass"/></div>
+          </div>
+        </div>
+        <div style="margin-top:1.5rem;display:flex;gap:0.8rem">
+          <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+          <button class="btn btn-outline">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /content -->
+```
+
+  </main>
+</div><!-- /app -->
+
+<!-- ADD/EDIT PRODUCT MODAL -->
+
+<div class="modal-overlay" id="productModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle">Add New Product</span>
+      <button class="modal-close" onclick="closeModal('productModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Product Name *</label><input class="form-control" id="pName" placeholder="e.g. Royal Merino DK"/></div>
+        <div class="form-group"><label>Category *</label>
+          <select class="form-control" id="pCategory">
+            <option>Merino Wool</option><option>Cashmere</option><option>Cotton Yarn</option><option>Acrylic Blend</option><option>Alpaca</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Price (₹) *</label><input class="form-control" id="pPrice" type="number" placeholder="349"/></div>
+        <div class="form-group"><label>Original Price (₹)</label><input class="form-control" id="pOrigPrice" type="number" placeholder="450"/></div>
+        <div class="form-group"><label>Weight</label><input class="form-control" id="pWeight" placeholder="100g / 200m"/></div>
+        <div class="form-group"><label>Stock Quantity</label><input class="form-control" id="pStock" type="number" placeholder="50"/></div>
+        <div class="form-group"><label>Badge (optional)</label><input class="form-control" id="pBadge" placeholder="Bestseller / New / Sale"/></div>
+        <div class="form-group"><label>Status</label>
+          <select class="form-control" id="pStatus"><option>Active</option><option>Draft</option><option>Out of Stock</option></select>
+        </div>
+        <div class="form-group full"><label>Description</label><textarea class="form-control" id="pDesc" placeholder="Product description..."></textarea></div>
+        <div class="form-group full">
+          <label>Product Images</label>
+          <div class="upload-area" id="uploadArea">
+            <input type="file" accept="image/*" multiple onchange="handleImageUpload(event)"/>
+            <div class="upload-icon">🖼️</div>
+            <div class="upload-text">Click to upload product images</div>
+            <div class="upload-hint">PNG, JPG, WEBP — Max 5MB each</div>
+          </div>
+          <div class="image-preview" id="imagePreview"></div>
+        </div>
+        <div class="form-group full">
+          <label>Available Colors</label>
+          <div class="color-options" id="colorOptions">
+            <div class="color-tag" onclick="toggleColor(this)" data-color="Caramel"><div class="color-dot-sm" style="background:#c9954a"></div>Caramel</div>
+            <div class="color-tag" onclick="toggleColor(this)" data-color="Ivory"><div class="color-dot-sm" style="background:#f5ede0"></div>Ivory</div>
+            <div class="color-tag" onclick="toggleColor(this)" data-color="Chocolate"><div class="color-dot-sm" style="background:#5c3d2e"></div>Chocolate</div>
+            <div class="color-tag" onclick="toggleColor(this)" data-color="Rose"><div class="color-dot-sm" style="background:#c0415a"></div>Rose</div>
+            <div class="color-tag" onclick="toggleColor(this)" data-color="Forest"><div class="color-dot-sm" style="background:#4a8b4a"></div>Forest</div>
+            <div class="color-tag" onclick="toggleColor(this)" data-color="Sky"><div class="color-dot-sm" style="background:#5c8fa3"></div>Sky</div>
+            <div class="color-tag" onclick="toggleColor(this)" data-color="Lavender"><div class="color-dot-sm" style="background:#9a4a9a"></div>Lavender</div>
+            <div class="color-tag" onclick="toggleColor(this)" data-color="Natural"><div class="color-dot-sm" style="background:#a89880"></div>Natural</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('productModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveProduct()">Save Product</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD CATEGORY MODAL -->
+
+<div class="modal-overlay" id="categoryModal">
+  <div class="modal" style="width:400px">
+    <div class="modal-header">
+      <span class="modal-title">Add Category</span>
+      <button class="modal-close" onclick="closeModal('categoryModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group" style="margin-bottom:1rem"><label>Category Name</label><input class="form-control" id="catName" placeholder="e.g. Silk Blend"/></div>
+      <div class="form-group"><label>Icon (emoji)</label><input class="form-control" id="catIcon" placeholder="🧶"/></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('categoryModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCategory()">Add Category</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== DATA =====
+let products = [
+  { id:1, name:'Royal Merino DK', category:'Merino Wool', price:349, origPrice:450, weight:'100g / 200m', stock:45, badge:'Bestseller', status:'Active', colors:['Caramel','Chocolate'], images:[], desc:'Premium merino wool yarn' },
+  { id:2, name:'Cashmere Cloud', category:'Cashmere', price:799, origPrice:999, weight:'50g / 150m', stock:20, badge:'New', status:'Active', colors:['Sky','Ivory'], images:[], desc:'Ultra soft cashmere blend' },
+  { id:3, name:'Natural Alpaca Aran', category:'Alpaca', price:549, origPrice:699, weight:'100g / 180m', stock:30, badge:'', status:'Active', colors:['Natural','Chocolate'], images:[], desc:'Natural alpaca yarn' },
+  { id:4, name:'Rose Petal Cotton', category:'Cotton Yarn', price:249, origPrice:399, weight:'100g / 220m', stock:5, badge:'Sale', status:'Active', colors:['Rose','Ivory'], images:[], desc:'Soft cotton yarn' },
+  { id:5, name:'Forest Acrylic Chunky', category:'Acrylic Blend', price:299, origPrice:380, weight:'200g / 160m', stock:60, badge:'', status:'Active', colors:['Forest'], images:[], desc:'Chunky acrylic yarn' },
+  { id:6, name:'Lavender Silk Blend', category:'Cashmere', price:649, origPrice:820, weight:'50g / 120m', stock:0, badge:'Popular', status:'Out of Stock', colors:['Lavender'], images:[], desc:'Silk blend fingering weight' },
+];
+let categories = [
+  { id:1, name:'Merino Wool', icon:'🐑' },
+  { id:2, name:'Cashmere', icon:'✨' },
+  { id:3, name:'Cotton Yarn', icon:'🌿' },
+  { id:4, name:'Acrylic Blend', icon:'🎨' },
+  { id:5, name:'Alpaca', icon:'🦙' },
+];
+let orders = [
+  { id:'ORD-024', customer:'Priya Sharma', product:'Royal Merino DK x2', amount:698, date:'17 Mar 2025', status:'pending' },
+  { id:'ORD-023', customer:'Anjali Mehta', product:'Cashmere Cloud x1', amount:799, date:'16 Mar 2025', status:'shipped' },
+  { id:'ORD-022', customer:'Ritu Singh', product:'Natural Alpaca x3', amount:1647, date:'15 Mar 2025', status:'delivered' },
+  { id:'ORD-021', customer:'Deepa Nair', product:'Rose Petal Cotton x2', amount:498, date:'14 Mar 2025', status:'processing' },
+  { id:'ORD-020', customer:'Sunita Patel', product:'Forest Acrylic x1', amount:299, date:'13 Mar 2025', status:'delivered' },
+];
+let customers = [
+  { name:'Priya Sharma', email:'priya@email.com', phone:'+91 98001 11111', orders:5, spent:3490, joined:'Jan 2024' },
+  { name:'Anjali Mehta', email:'anjali@email.com', phone:'+91 98002 22222', orders:3, spent:2100, joined:'Feb 2024' },
+  { name:'Ritu Singh', email:'ritu@email.com', phone:'+91 98003 33333', orders:8, spent:5600, joined:'Dec 2023' },
+  { name:'Deepa Nair', email:'deepa@email.com', phone:'+91 98004 44444', orders:2, spent:900, joined:'Mar 2024' },
+  { name:'Sunita Patel', email:'sunita@email.com', phone:'+91 98005 55555', orders:6, spent:4200, joined:'Nov 2023' },
+];
+let editingProductId = null;
+let uploadedImages = [];
+
+// ===== LOGIN =====
+function doLogin() {
+  const u = document.getElementById('loginUser').value;
+  const p = document.getElementById('loginPass').value;
+  if (u === 'admin' && p === 'royaall2024') {
+    document.getElementById('loginPage').style.opacity = '0';
+    setTimeout(() => {
+      document.getElementById('loginPage').style.display = 'none';
+      document.getElementById('app').style.display = 'flex';
+      renderAll();
+    }, 400);
+  } else {
+    document.getElementById('loginError').style.display = 'block';
+  }
+}
+document.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+function doLogout() {
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('loginPage').style.display = 'flex';
+  document.getElementById('loginPage').style.opacity = '1';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+}
+
+// ===== NAVIGATION =====
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  el.classList.add('active');
+  document.getElementById('pageTitle').textContent = el.querySelector('span:last-child').textContent;
+  if (id === 'products') renderProducts();
+  if (id === 'categories') renderCategories();
+  if (id === 'orders') renderOrders();
+  if (id === 'customers') renderCustomers();
+}
+
+function renderAll() {
+  renderProducts();
+  renderCategories();
+  renderOrders();
+  renderCustomers();
+  updateStats();
+}
+
+// ===== PRODUCTS =====
+function renderProducts(filter = '') {
+  const tbody = document.getElementById('productsTbody');
+  const filtered = products.filter(p => p.name.toLowerCase().includes(filter.toLowerCase()));
+  document.getElementById('prodCount').textContent = filtered.length + ' products';
+  tbody.innerHTML = filtered.map(p => `
+    <tr>
+      <td style="display:flex;align-items:center;gap:0.8rem">
+        <div class="product-thumb-placeholder">🧶</div>
+        <div><div style="font-weight:500">${p.name}</div><div style="font-size:0.72rem;color:var(--text-light)">${p.weight}</div></div>
+      </td>
+      <td>${p.category}</td>
+      <td><strong>₹${p.price}</strong> <span style="text-decoration:line-through;color:var(--text-light);font-size:0.78rem">₹${p.origPrice}</span></td>
+      <td><span style="color:${p.stock===0?'var(--danger)':p.stock<10?'var(--warning)':'var(--success)'}">${p.stock === 0 ? 'Out of Stock' : p.stock + ' units'}</span></td>
+      <td><span class="badge ${p.status==='Active'?'badge-success':p.status==='Draft'?'badge-warning':'badge-danger'}">${p.status}</span></td>
+      <td style="display:flex;gap:0.4rem">
+        <button class="btn btn-outline btn-sm" onclick="editProduct(${p.id})">✏️ Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">🗑️</button>
+      </td>
+    </tr>`).join('');
+}
+function filterProducts(v) { renderProducts(v); }
+
+function openAddProduct() {
+  editingProductId = null;
+  document.getElementById('modalTitle').textContent = 'Add New Product';
+  ['pName','pPrice','pOrigPrice','pWeight','pStock','pBadge','pDesc'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('pCategory').value = 'Merino Wool';
+  document.getElementById('pStatus').value = 'Active';
+  document.getElementById('imagePreview').innerHTML = '';
+  document.querySelectorAll('.color-tag').forEach(t => t.classList.remove('selected'));
+  uploadedImages = [];
+  document.getElementById('productModal').classList.add('show');
+}
+
+function editProduct(id) {
+  const p = products.find(x => x.id === id);
+  editingProductId = id;
+  document.getElementById('modalTitle').textContent = 'Edit Product';
+  document.getElementById('pName').value = p.name;
+  document.getElementById('pCategory').value = p.category;
+  document.getElementById('pPrice').value = p.price;
+  document.getElementById('pOrigPrice').value = p.origPrice;
+  document.getElementById('pWeight').value = p.weight;
+  document.getElementById('pStock').value = p.stock;
+  document.getElementById('pBadge').value = p.badge;
+  document.getElementById('pStatus').value = p.status;
+  document.getElementById('pDesc').value = p.desc;
+  document.querySelectorAll('.color-tag').forEach(t => {
+    t.classList.toggle('selected', p.colors.includes(t.dataset.color));
+  });
+  uploadedImages = [...p.images];
+  renderImagePreviews();
+  document.getElementById('productModal').classList.add('show');
+}
+
+function saveProduct() {
+  const name = document.getElementById('pName').value.trim();
+  const price = document.getElementById('pPrice').value;
+  if (!name || !price) { showToast('⚠️ Please fill in required fields!'); return; }
+  const colors = [...document.querySelectorAll('.color-tag.selected')].map(t => t.dataset.color);
+  const data = {
+    name, price: +price, origPrice: +document.getElementById('pOrigPrice').value || +price,
+    category: document.getElementById('pCategory').value,
+    weight: document.getElementById('pWeight').value,
+    stock: +document.getElementById('pStock').value || 0,
+    badge: document.getElementById('pBadge').value,
+    status: document.getElementById('pStatus').value,
+    desc: document.getElementById('pDesc').value,
+    colors, images: uploadedImages,
+  };
+  if (editingProductId) {
+    const i = products.findIndex(p => p.id === editingProductId);
+    products[i] = { ...products[i], ...data };
+    showToast('✅ Product updated successfully!');
+  } else {
+    products.push({ id: Date.now(), ...data });
+    showToast('✅ Product added successfully!');
+  }
+  closeModal('productModal');
+  renderProducts();
+  updateStats();
+}
+
+function deleteProduct(id) {
+  if (!confirm('Delete this product?')) return;
+  products = products.filter(p => p.id !== id);
+  renderProducts();
+  updateStats();
+  showToast('🗑️ Product deleted!');
+}
+
+// ===== IMAGE UPLOAD =====
+function handleImageUpload(e) {
+  const files = Array.from(e.target.files);
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      uploadedImages.push(ev.target.result);
+      renderImagePreviews();
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function renderImagePreviews() {
+  document.getElementById('imagePreview').innerHTML = uploadedImages.map((src, i) => `
+    <div class="preview-wrap">
+      <img src="${src}" class="preview-img"/>
+      <button class="remove-img" onclick="removeImage(${i})">✕</button>
+    </div>`).join('');
+}
+function removeImage(i) { uploadedImages.splice(i, 1); renderImagePreviews(); }
+
+// ===== CATEGORIES =====
+function renderCategories() {
+  document.getElementById('categoriesTbody').innerHTML = categories.map(c => {
+    const count = products.filter(p => p.category === c.name).length;
+    return `<tr>
+      <td style="font-size:1.5rem">${c.icon}</td>
+      <td><strong>${c.name}</strong></td>
+      <td>${count} products</td>
+      <td style="display:flex;gap:0.4rem">
+        <button class="btn btn-danger btn-sm" onclick="deleteCategory(${c.id})">🗑️ Delete</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+function openAddCategory() { document.getElementById('categoryModal').classList.add('show'); }
+function saveCategory() {
+  const name = document.getElementById('catName').value.trim();
+  const icon = document.getElementById('catIcon').value.trim() || '🧶';
+  if (!name) { showToast('⚠️ Please enter a category name!'); return; }
+  categories.push({ id: Date.now(), name, icon });
+  closeModal('categoryModal');
+  renderCategories();
+  showToast('✅ Category added!');
+}
+function deleteCategory(id) {
+  if (!confirm('Delete this category?')) return;
+  categories = categories.filter(c => c.id !== id);
+  renderCategories();
+  showToast('🗑️ Category deleted!');
+}
+
+// ===== ORDERS =====
+function renderOrders(filter = '') {
+  const filtered = filter ? orders.filter(o => o.status === filter) : orders;
+  document.getElementById('ordersTbody').innerHTML = filtered.map(o => `
+    <tr>
+      <td><strong>${o.id}</strong></td>
+      <td>${o.customer}</td>
+      <td style="font-size:0.8rem">${o.product}</td>
+      <td><strong>₹${o.amount}</strong></td>
+      <td style="font-size:0.8rem;color:var(--text-light)">${o.date}</td>
+      <td><span class="badge ${o.status==='delivered'?'badge-success':o.status==='shipped'?'badge-info':o.status==='processing'?'badge-warning':'badge-danger'}">${o.status}</span></td>
+      <td>
+        <select class="status-select" onchange="updateOrderStatus('${o.id}', this.value)">
+          <option ${o.status==='pending'?'selected':''}>pending</option>
+          <option ${o.status==='processing'?'selected':''}>processing</option>
+          <option ${o.status==='shipped'?'selected':''}>shipped</option>
+          <option ${o.status==='delivered'?'selected':''}>delivered</option>
+        </select>
+      </td>
+    </tr>`).join('');
+}
+function filterOrders(v) { renderOrders(v); }
+function updateOrderStatus(id, status) {
+  const o = orders.find(x => x.id === id);
+  if (o) { o.status = status; renderOrders(); showToast(`✅ Order ${id} updated to ${status}`); }
+}
+
+// ===== CUSTOMERS =====
+function renderCustomers() {
+  document.getElementById('customersTbody').innerHTML = customers.map(c => `
+    <tr>
+      <td><strong>${c.name}</strong></td>
+      <td style="font-size:0.82rem">${c.email}</td>
+      <td style="font-size:0.82rem">${c.phone}</td>
+      <td>${c.orders} orders</td>
+      <td><strong>₹${c.spent.toLocaleString()}</strong></td>
+      <td style="font-size:0.78rem;color:var(--text-light)">${c.joined}</td>
+    </tr>`).join('');
+}
+
+// ===== HELPERS =====
+function toggleColor(el) { el.classList.toggle('selected'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+function updateStats() {
+  document.getElementById('stat-products').textContent = products.length;
+  document.getElementById('stat-orders').textContent = orders.length;
+  document.getElementById('stat-customers').textContent = customers.length;
+}
+function saveSettings() { showToast('✅ Settings saved!'); }
+
+// Close modal on outside click
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('show'); });
+});
+</script>
+
+</body>
+</html>
